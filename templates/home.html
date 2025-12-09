@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Finance Categorizer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .sidebar {
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px 0;
+      box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .sidebar .nav-link {
+      color: white !important;
+      padding: 12px 20px;
+      margin: 5px 10px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar .nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+
+    .sidebar .nav-link.active {
+      background: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+    }
+
+    /* Custom colors for each nav item */
+    .nav-link.home-link { background: linear-gradient(45deg, #FF6B6B, #FF8E8E); }
+    .nav-link.features-link { background: linear-gradient(45deg, #4ECDC4, #45B7AF); }
+    .nav-link.analysis-link { background: linear-gradient(45deg, #667eea, #764ba2); }
+    .nav-link.dashboard-link { background: linear-gradient(45deg, #f093fb, #f5576c); }
+    .nav-link.spark-link { background: linear-gradient(45deg, #fa709a, #fee140); }
+    .nav-link.vision-link { background: linear-gradient(45deg, #FF8008, #FFC837); }
+    .nav-link.about-link { background: linear-gradient(45deg, #11998e, #38ef7d); }
+    .nav-link.contact-link { background: linear-gradient(45deg, #834d9b, #d04ed6); }
+    .nav-link.login-link { background: linear-gradient(45deg, #3498db, #2980b9); }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 20px;
+      width: calc(100% - 250px);
+    }
+
+    .hero-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 4rem 0;
+      margin-bottom: 3rem;
+      text-align: center;
+      border-radius: 0 0 50px 50px;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      text-align: center;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+      transform: scale(1.2);
+    }
+
+    .info-box {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      height: 100%;
+    }
+
+    .info-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .info-box h4 {
+      color: #667eea;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .info-box i {
+      color: #667eea;
+      margin-right: 0.5rem;
+    }
+
+    .list-group-item {
+      border: none;
+      padding: 0.75rem 0;
+      background: transparent;
+    }
+
+    .list-group-item i {
+      color: #667eea;
+      margin-right: 0.5rem;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .card {
+      border: none;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      border-radius: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.8s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 10px;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+
+      .hero-section {
+        border-radius: 0;
+      }
+    }
+    
+    /* Dark Theme Overrides */
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+      color: #f7fafc;
+    }
+    
+    [data-theme="dark"] .feature-card {
+      background: #2d3748;
+      color: #f7fafc;
+    }
+    
+    [data-theme="dark"] .info-box {
+      background: #2d3748;
+      color: #f7fafc;
+    }
+    
+    [data-theme="dark"] .card {
+      background: #2d3748;
+      color: #f7fafc;
+    }
+    
+    [data-theme="dark"] .hero-section {
+      background: linear-gradient(135deg, #2c3e50 0%, #1a202c 100%);
+    }
+    
+    [data-theme="dark"] .text-muted {
+      color: #a0aec0 !important;
+    }
+    
+    [data-theme="dark"] .list-group-item {
+      color: #f7fafc;
+    }
+    
+    [data-theme="dark"] .container.text-center.text-muted {
+      color: #a0aec0 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Theme Toggle Button -->
+  <div class="theme-toggle" id="themeToggle">
+    <i class="fas fa-moon"></i>
+  </div>
+  <!-- Sidebar Navigation -->
+  <div class="sidebar">
+    <div class="text-center mb-4">
+      <h4 class="text-white"><i class="fas fa-chart-pie me-2"></i>FinanceCategorizer</h4>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a class="nav-link home-link active" href="/"><i class="fas fa-home me-2"></i> Home</a>
+      </li>
+      {% if session.user %}
+      <li class="nav-item">
+        <a class="nav-link features-link" href="/features"><i class="fas fa-star me-2"></i> Features</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link analysis-link" href="/analysis"><i class="fas fa-chart-line me-2"></i> Analysis</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link dashboard-link" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link spark-link" href="/spark"><i class="fas fa-bolt me-2"></i> Spark UI</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link vision-link" href="/vision"><i class="fas fa-eye me-2"></i> Vision</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link about-link" href="/about"><i class="fas fa-user me-2"></i> About Us</a>
+      </li>
+      {% endif %}
+      <li class="nav-item">
+        <a class="nav-link contact-link" href="/contact"><i class="fas fa-envelope me-2"></i> Contact</a>
+      </li>
+      {% if session.user %}
+      <li class="nav-item">
+        <a class="nav-link login-link" href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+      </li>
+      {% else %}
+      <li class="nav-item">
+        <a class="nav-link login-link" href="/login"><i class="fas fa-sign-in-alt me-2"></i> Login</a>
+      </li>
+      {% endif %}
+    </ul>
+  </div>
+
+  <div class="main-content">
+
+    <div class="hero-section">
+      <div class="container-fluid">
+        <h1><i class="fas fa-wallet me-2"></i>Personal Finance Categorizer</h1>
+        <p class="lead">Smart transaction categorization powered by Machine Learning</p>
+        <div class="mt-4">
+          <a href="/dashboard" class="btn btn-light btn-lg me-3">
+            <i class="fas fa-chart-bar me-2"></i>View Dashboard
+          </a>
+          <a href="https://colab.research.google.com/drive/1R0Op5L9z0LJ0wa9DPIbmlcr_WtvtBWmQ" target="_blank"
+            class="btn btn-outline-light btn-lg">
+            <i class="fab fa-google me-2"></i>Open in Colab
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <main class="container-fluid mt-5">
+      <!-- Key Features Section -->
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="feature-card fade-in">
+            <i class="fas fa-brain feature-icon"></i>
+            <h3>ML-Powered</h3>
+            <p>Advanced PySpark machine learning model for accurate transaction categorization with 100% accuracy on training data</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-card fade-in">
+            <i class="fas fa-tachometer-alt feature-icon"></i>
+            <h3>Data Analysis</h3>
+            <p>Instant transaction predictions and interactive dashboard with updates across 6 transaction categories</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-card fade-in">
+            <i class="fas fa-chart-line feature-icon"></i>
+            <h3>Interactive Dashboard</h3>
+            <p>Beautiful visualizations and updates showing monthly trends, category breakdown, and more</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Getting Started & Tools Section -->
+      <div class="row mt-5 g-4 mb-5">
+        <div class="col-md-6">
+          <div class="info-box fade-in">
+            <h4><i class="fas fa-rocket"></i>Getting Started</h4>
+            <ol class="list-group list-group-flush mt-3">
+              <li class="list-group-item d-flex align-items-center">
+                <span class="badge rounded-pill me-3">1</span>
+                <span><strong>Create an account</strong> - Register or login to your account</span>
+              </li>
+              <li class="list-group-item d-flex align-items-center">
+                <span class="badge rounded-pill me-3">2</span>
+                <span><strong>Upload transactions</strong> - Import your CSV file with transaction data</span>
+              </li>
+              <li class="list-group-item d-flex align-items-center">
+                <span class="badge rounded-pill me-3">3</span>
+                <span><strong>Get predictions</strong> - Receive instant ML-powered categorization</span>
+              </li>
+              <li class="list-group-item d-flex align-items-center">
+                <span class="badge rounded-pill me-3">4</span>
+                <span><strong>Analyze results</strong> - View beautiful charts and insights on dashboard</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="info-box fade-in">
+            <h4><i class="fas fa-tools"></i>Tools & Technologies</h4>
+            <div class="row mt-4">
+              <div class="col-6">
+                <ul class="list-unstyled">
+                  <li class="mb-2"><i class="fab fa-python"></i> <strong>Python 3.11</strong></li>
+                  <li class="mb-2"><i class="fas fa-fire"></i> <strong>PySpark 4.0</strong></li>
+                  <li class="mb-2"><i class="fas fa-database"></i> <strong>SQLite</strong></li>
+                  <li class="mb-2"><i class="fas fa-cogs"></i> <strong>scikit-learn</strong></li>
+                </ul>
+              </div>
+              <div class="col-6">
+                <ul class="list-unstyled">
+                  <li class="mb-2"><i class="fab fa-js"></i> <strong>Chart.js</strong></li>
+                  <li class="mb-2"><i class="fab fa-bootstrap"></i> <strong>Bootstrap 5</strong></li>
+                  <li class="mb-2"><i class="fas fa-flask"></i> <strong>Flask</strong></li>
+                  <li class="mb-2"><i class="fas fa-code"></i> <strong>JavaScript</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Section -->
+      <div class="row mb-5">
+        <div class="col-12">
+          <div class="info-box fade-in">
+            <h4><i class="fas fa-list"></i>Supported Transaction Categories</h4>
+            <div class="row mt-4">
+              <div class="col-md-2 col-sm-4 text-center mb-3">
+                <div class="p-3 rounded" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E); color: white;">
+                  <i class="fas fa-utensils fa-2x mb-2"></i>
+                  <p class="mb-0"><strong>Food</strong></p>
+                </div>
+              </div>
+              <div class="col-md-2 col-sm-4 text-center mb-3">
+                <div class="p-3 rounded" style="background: linear-gradient(135deg, #4ECDC4, #45B7AF); color: white;">
+                  <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                  <p class="mb-0"><strong>Grocery</strong></p>
+                </div>
+              </div>
+              <div class="col-md-2 col-sm-4 text-center mb-3">
+                <div class="p-3 rounded" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                  <i class="fas fa-car fa-2x mb-2"></i>
+                  <p class="mb-0"><strong>Transport</strong></p>
+                </div>
+              </div>
+              <div class="col-md-2 col-sm-4 text-center mb-3">
+                <div class="p-3 rounded" style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">
+                  <i class="fas fa-shirt fa-2x mb-2"></i>
+                  <p class="mb-0"><strong>Clothing</strong></p>
+                </div>
+              </div>
+              <div class="col-md-2 col-sm-4 text-center mb-3">
+                <div class="p-3 rounded" style="background: linear-gradient(135deg, #fa709a, #fee140); color: white;">
+                  <i class="fas fa-laptop fa-2x mb-2"></i>
+                  <p class="mb-0"><strong>Electronics</strong></p>
+                </div>
+              </div>
+              <div class="col-md-2 col-sm-4 text-center mb-3">
+                <div class="p-3 rounded" style="background: linear-gradient(135deg, #FF8008, #FFC837); color: white;">
+                  <i class="fas fa-film fa-2x mb-2"></i>
+                  <p class="mb-0"><strong>Entertainment</strong></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features & Benefits -->
+      <div class="row mb-5 g-4">
+        <div class="col-md-4">
+          <div class="info-box fade-in">
+            <h4><i class="fas fa-zap"></i>Fast Processing</h4>
+            <p>Process thousands of transactions in seconds with our optimized PySpark pipeline</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="info-box fade-in">
+            <h4><i class="fas fa-shield-alt"></i>Secure & Private</h4>
+            <p>Your financial data is processed locally and never shared with third parties</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="info-box fade-in">
+            <h4><i class="fas fa-cogs"></i>Easy Integration</h4>
+            <p>Simple CSV upload or API integration for seamless workflow integration</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Section -->
+      <div class="row mb-5">
+        <div class="col-12">
+          <div class="card fade-in">
+            <div class="card-body">
+              <h4 class="card-title text-center mb-4"><i class="fas fa-chart-bar me-2"></i>Performance Metrics</h4>
+              <div class="row">
+                <div class="col-md-3 text-center mb-3">
+                  <h3 style="color: #667eea; font-size: 2.5rem;">100%</h3>
+                  <p class="text-muted">Accuracy Rate</p>
+                  <small>On training dataset</small>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                  <h3 style="color: #667eea; font-size: 2.5rem;">6</h3>
+                  <p class="text-muted">Categories</p>
+                  <small>Automatically detected</small>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                  <h3 style="color: #667eea; font-size: 2.5rem;">5000+</h3>
+                  <p class="text-muted">Transactions</p>
+                  <small>Sample dataset</small>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                  <h3 style="color: #667eea; font-size: 2.5rem;">&lt;1s</h3>
+                  <p class="text-muted">Avg. Response</p>
+                  <small>Per prediction</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="container mt-5 mb-3 text-center text-muted">
+      <small>Created with <i class="fas fa-heart text-danger"></i> using Python and PySpark</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Theme switching functionality
+      function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+      }
+      
+      function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+      }
+      
+      function updateThemeIcon(theme) {
+        const themeIcon = document.querySelector('#themeToggle i');
+        if (theme === 'dark') {
+          themeIcon.classList.remove('fa-moon');
+          themeIcon.classList.add('fa-sun');
+        } else {
+          themeIcon.classList.remove('fa-sun');
+          themeIcon.classList.add('fa-moon');
+        }
+      }
+      
+      // Initialize theme on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        initTheme();
+        
+        // Add event listener to theme toggle button
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        
+        // Initialize animations
+        setTimeout(animateOnScroll, 300);
+      });
+      
+      // Animate elements on scroll
+      function animateOnScroll() {
+        const cards = document.querySelectorAll('.fade-in');
+        cards.forEach(card => {
+          const cardTop = card.getBoundingClientRect().top;
+          const windowHeight = window.innerHeight;
+          if (cardTop < windowHeight * 0.9) {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }
+        });
+      }
+      
+      window.addEventListener('scroll', animateOnScroll);
+    </script>
+  </div>
+</body>
+
+</html>

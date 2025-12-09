@@ -1,0 +1,10 @@
+Date,Description,Amount,PaymentMethod,MerchantType,Month
+01-01-2025,Starbucks coffee,4.50,Cash,Online Store,January
+01-01-2025,Walmart shopping,78.20,Debit Card,Retail,January
+01-01-2025,Netflix subscription,15.99,Credit Card,Subscription,January
+02-01-2025,McDonalds burger,8.50,Cash,Restaurant,January
+02-01-2025,Tesco groceries,95.00,Net Banking,Grocery,January
+03-01-2025,Uber ride,12.30,UPI,Service,January
+03-01-2025,Nike shoes,89.99,Credit Card,Retail,January
+04-01-2025,Apple iPhone,999.00,Debit Card,Electronics,January
+05-01-2025,Spotify premium,9.99,Net Banking,Subscription,January

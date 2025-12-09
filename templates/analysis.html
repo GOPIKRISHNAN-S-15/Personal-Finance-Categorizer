@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Analysis - FinanceCategorizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+      .sidebar {
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 250px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px 0;
+        box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        z-index: 1000;
+        overflow-y: auto;
+      }
+      
+      .sidebar .nav-link {
+        color: white !important;
+        padding: 12px 20px;
+        margin: 5px 10px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+      
+      .sidebar .nav-link:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateX(5px);
+      }
+      
+      .sidebar .nav-link.active {
+        background: rgba(255,255,255,0.2);
+        font-weight: 600;
+      }
+
+      /* Custom colors for each nav item */
+      .nav-link.home-link { background: linear-gradient(45deg, #FF6B6B, #FF8E8E); }
+      .nav-link.features-link { background: linear-gradient(45deg, #4ECDC4, #45B7AF); }
+      .nav-link.analysis-link { background: linear-gradient(45deg, #667eea, #764ba2); }
+      .nav-link.dashboard-link { background: linear-gradient(45deg, #f093fb, #f5576c); }
+      .nav-link.spark-link { background: linear-gradient(45deg, #fa709a, #fee140); }
+      .nav-link.vision-link { background: linear-gradient(45deg, #FF8008, #FFC837); }
+      .nav-link.about-link { background: linear-gradient(45deg, #11998e, #38ef7d); }
+      .nav-link.contact-link { background: linear-gradient(45deg, #834d9b, #d04ed6); }
+      .nav-link.login-link { background: linear-gradient(45deg, #3498db, #2980b9); }
+      
+      .main-content {
+        margin-left: 250px;
+        padding: 20px;
+        width: calc(100% - 250px);
+      }
+      
+      .upload-area {
+        border: 2px dashed #667eea;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: rgba(102, 126, 234, 0.05);
+      }
+      
+      .upload-area:hover {
+        background: rgba(102, 126, 234, 0.1);
+        border-color: #764ba2;
+      }
+      
+      .upload-area i {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 15px;
+      }
+      
+      /* Dark Theme Overrides */
+      [data-theme="dark"] .card {
+        background: #2d3748;
+        color: #f7fafc;
+        border: 1px solid #4a5568;
+      }
+      
+      [data-theme="dark"] .upload-area {
+        border: 2px dashed #63b3ed;
+        background: rgba(99, 179, 237, 0.05);
+      }
+      
+      [data-theme="dark"] .upload-area:hover {
+        background: rgba(99, 179, 237, 0.1);
+        border-color: #3b82f6;
+      }
+      
+      [data-theme="dark"] .upload-area i {
+        color: #63b3ed;
+      }
+      
+      [data-theme="dark"] .text-muted {
+        color: #a0aec0 !important;
+      }
+      
+      [data-theme="dark"] .form-control {
+        background: #2d3748;
+        border: 1px solid #4a5568;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .form-control:focus {
+        border-color: #63b3ed;
+        box-shadow: 0 0 0 0.2rem rgba(99, 179, 237, 0.25);
+      }
+      
+      [data-theme="dark"] .input-group-text {
+        background: #4a5568;
+        border: 1px solid #4a5568;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .text-muted {
+        color: #a0aec0 !important;
+      }
+      
+      [data-theme="dark"] .transaction-details,
+      [data-theme="dark"] .category-display {
+        background-color: #2d3748 !important;
+        color: #f7fafc;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle" id="themeToggle">
+      <i class="fas fa-moon"></i>
+    </div>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+      <div class="text-center mb-4">
+        <h4 class="text-white"><i class="fas fa-chart-pie me-2"></i>FinanceCategorizer</h4>
+      </div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link home-link" href="/"><i class="fas fa-home me-2"></i> Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link features-link" href="/features"><i class="fas fa-star me-2"></i> Features</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link analysis-link active" href="/analysis"><i class="fas fa-chart-line me-2"></i> Analysis</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link dashboard-link" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link spark-link" href="/spark"><i class="fas fa-bolt me-2"></i> Spark UI</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link vision-link" href="/vision"><i class="fas fa-eye me-2"></i> Vision</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link about-link" href="/about"><i class="fas fa-user me-2"></i> About Us</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link contact-link" href="/contact"><i class="fas fa-envelope me-2"></i> Contact</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link login-link" href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main-content">
+      <div class="container-fluid">
+        <div class="row mb-4">
+          <div class="col-12">
+            <h1><i class="fas fa-chart-bar me-2"></i>Analysis Dashboard</h1>
+            <p class="lead">Real-time insights into your financial data and system performance</p>
+          </div>
+        </div>
+
+    <main>
+      <!-- Data Upload Section -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h4 class="card-title"><i class="fas fa-upload me-2"></i>Upload Dataset</h4>
+              <p class="card-text">Upload your CSV file containing financial transactions to automatically categorize them.</p>
+              
+              <div class="upload-area" id="dropZone">
+                <i class="fas fa-file-csv"></i>
+                <h5>Drag & Drop your CSV file here</h5>
+                <p class="text-muted">or</p>
+                <button class="btn btn-primary" id="browseBtn">
+                  <i class="fas fa-folder-open me-2"></i>Browse Files
+                </button>
+                <input type="file" id="fileInput" accept=".csv" class="d-none">
+              </div>
+              
+              <div class="mt-3" id="uploadStatus" style="display: none;"></div>
+              
+              <div class="mt-3">
+                <button class="btn btn-success" id="processBtn" style="display: none;">
+                  <i class="fas fa-cogs me-2"></i>Process Transactions
+                </button>
+                <button class="btn btn-danger ms-2" id="clearDataBtn">
+                  <i class="fas fa-trash-alt me-2"></i>Clear All Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction Form -->
+      <div class="card mb-4 fade-in-up">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-search-dollar me-2"></i>Transaction Categorization</h5>
+          
+          <form id="predictionForm" class="needs-validation" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="description" class="form-label">Transaction Description</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-receipt"></i></span>
+                  <input type="text" class="form-control" id="description" placeholder="e.g. Starbucks coffee" required>
+                  <div class="invalid-feedback">
+                    Please provide a transaction description.
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label for="amount" class="form-label">Amount (₹)</label>
+                <div class="input-group">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="0.01" class="form-control" id="amount" placeholder="0.00" required>
+                  <div class="invalid-feedback">
+                    Please provide a valid amount.
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100" id="predictBtn">
+                  <span class="spinner-border spinner-border-sm d-none" id="spinner" role="status" aria-hidden="true"></span>
+                  <span id="buttonText">Categorize</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Prediction Results -->
+      <div class="card mb-4 fade-in-up" id="resultsCard" style="display: none;">
+        <div class="card-body">
+          <h5 class="card-title d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-chart-pie me-2"></i>Prediction Results</span>
+            <span class="badge bg-primary" id="confidenceBadge">High Confidence</span>
+          </h5>
+          
+          <div class="row mt-3">
+            <!-- Transaction Details -->
+            <div class="col-md-5">
+              <div class="transaction-details p-3 rounded" style="background-color: #f8f9fa;">
+                <h6 class="mb-3 text-uppercase text-muted">Transaction Details</h6>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Description:</span>
+                  <strong id="resultDescription">-</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Amount:</span>
+                  <strong>₹<span id="resultAmount">0.00</span></strong>
+                </div>
+              </div>
+              
+              <div class="mt-4">
+                <h6 class="text-muted mb-3">Quick Actions</h6>
+                <div class="d-grid gap-2">
+                  <button class="btn btn-outline-primary btn-sm" id="saveTransaction">
+                    <i class="fas fa-save me-1"></i> Save Transaction
+                  </button>
+                  <button class="btn btn-outline-secondary btn-sm" id="newPrediction">
+                    <i class="fas fa-redo me-1"></i> New Prediction
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Category Prediction -->
+            <div class="col-md-7">
+              <div class="category-display p-3 rounded" style="background-color: #f8f9fa; height: 100%;">
+                <h6 class="text-muted mb-3">Category Prediction</h6>
+                <div class="d-flex align-items-center mb-4">
+                  <div class="category-icon me-3">
+                    <i class="fas fa-tag" id="categoryIcon" style="font-size: 2rem;"></i>
+                  </div>
+                  <div class="category-info">
+                    <h3 class="category-name mb-0" id="categoryName">-</h3>
+                    <div class="d-flex align-items-center">
+                      <small class="text-muted me-2">Confidence:</small>
+                      <span id="categoryConfidence" class="fw-bold">0%</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="mt-4">
+                  <h6 class="text-muted mb-3">Top Categories</h6>
+                  <div id="confidenceBars">
+                    <!-- Confidence bars will be added here by JavaScript -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction History -->
+      <div class="card mb-4 fade-in-up">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Prediction History</h5>
+            <div class="input-group" style="max-width: 300px;">
+              <span class="input-group-text"><i class="fas fa-search"></i></span>
+              <input type="text" id="searchHistory" class="form-control" placeholder="Search history...">
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table table-hover" id="historyTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Description</th>
+                  <th>Amount</th>
+                  <th>Category</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="5" class="text-center">Loading history...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+              <label class="form-check-label" for="autoRefresh">Auto-refresh</label>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" id="refreshHistory">
+              <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Dashboard Grid -->
+      <div class="row g-4">
+        <!-- Predictions Table -->
+        <div class="col-md-12">
+          <div class="card fade-in">
+            <div class="card-body">
+              <h4 class="card-title"><i class="fas fa-history me-2"></i>Recent Predictions</h4>
+              <div class="table-responsive">
+                <table class="table table-hover" id="predictions-table">
+                  <thead>
+                    <tr>
+                      <th>Description</th>
+                      <th>Amount</th>
+                      <th>Label</th>
+                      <th>Probability</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Transaction Form -->
+      <div class="row mt-4">
+        <div class="col-md-8 mx-auto">
+          <div class="card fade-in">
+            <div class="card-body">
+              <h4 class="card-title"><i class="fas fa-plus-circle me-2"></i>Add New Transaction</h4>
+              <form id="transactionForm" class="mt-3">
+                <div class="mb-3">
+                  <label class="form-label">Description</label>
+                  <input type="text" class="form-control" id="transactionDescription" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Amount</label>
+                  <input type="number" step="0.01" class="form-control" id="transactionAmount" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-paper-plane me-2"></i>Submit Transaction
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/script.js"></script>
+  <!-- Add JavaScript for prediction functionality with database integration -->
+  <script>
+    // Map prediction indices to category names
+    const CATEGORIES = ['Food', 'Income', 'Groceries', 'Rent', 'Transport', 'Health'];
+    
+    // Map categories to colors for consistent styling
+    const CATEGORY_COLORS = {
+      'Food': '#4CAF50',
+      'Income': '#2196F3',
+      'Groceries': '#FFC107',
+      'Rent': '#9C27B0',
+      'Transport': '#FF5722',
+      'Health': '#E91E63',
+      'Other': '#607D8B'
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize tooltips
+      var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+      var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+      });
+
+      // Category icons mapping
+      const categoryIcons = {
+        'Food': 'utensils',
+        'Income': 'money-bill-wave',
+        'Groceries': 'shopping-basket',
+        'Rent': 'home',
+        'Transport': 'car',
+        'Health': 'heartbeat',
+        'Entertainment': 'film',
+        'Shopping': 'shopping-bag',
+        'Bills': 'file-invoice-dollar',
+        'Education': 'graduation-cap',
+        'Travel': 'plane',
+        'Other': 'tag'
+      };
+
+      // Form submission
+      const form = document.getElementById('predictionForm');
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!form.checkValidity()) {
+          e.stopPropagation();
+          form.classList.add('was-validated');
+          return;
+        }
+
+        const description = document.getElementById('description').value;
+        const amount = parseFloat(document.getElementById('amount').value);
+        
+        // Show loading state
+        const button = document.getElementById('predictBtn');
+        const spinner = document.getElementById('spinner');
+        const buttonText = document.getElementById('buttonText');
+        
+        button.disabled = true;
+        spinner.classList.remove('d-none');
+        buttonText.textContent = 'Analyzing...';
+
+        try {
+          // Call prediction API
+          const response = await fetch('/api/predict', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              description: description,
+              amount: amount
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error('Prediction failed');
+          }
+
+          const data = await response.json();
+          
+          // Display results directly from API response
+          displayPredictionResults(description, amount, data);
+          
+          // Refresh history
+          loadPredictionHistory();
+          
+        } catch (error) {
+          console.error('Error:', error);
+          showError('Failed to get prediction. Please try again.');
+        } finally {
+          // Reset button state
+          button.disabled = false;
+          spinner.classList.add('d-none');
+          buttonText.textContent = 'Categorize';
+        }
+      });
+
+      function displayPredictionResults(description, amount, data) {
+        // Update transaction details
+        document.getElementById('resultDescription').textContent = description;
+        document.getElementById('resultAmount').textContent = parseFloat(amount).toFixed(2);
+        
+        // Get prediction details
+        const categoryName = data.prediction || 'Other';
+        const confidence = Math.round((data.confidence || 0) * 100);
+        
+        // Update category display
+        document.getElementById('categoryName').textContent = categoryName;
+        document.getElementById('categoryConfidence').textContent = `${confidence}%`;
+        
+        // Update confidence badge
+        const confidenceBadge = document.getElementById('confidenceBadge');
+        if (confidence > 80) {
+          confidenceBadge.className = 'badge bg-success';
+          confidenceBadge.textContent = 'High Confidence';
+        } else if (confidence > 50) {
+          confidenceBadge.className = 'badge bg-warning text-dark';
+          confidenceBadge.textContent = 'Medium Confidence';
+        } else {
+          confidenceBadge.className = 'badge bg-danger';
+          confidenceBadge.textContent = 'Low Confidence';
+        }
+        
+        // Update category icon
+        const iconName = categoryIcons[categoryName] || 'tag';
+        document.getElementById('categoryIcon').className = `fas fa-${iconName}`;
+        
+        // Display top categories
+        const confidenceBars = document.getElementById('confidenceBars');
+        confidenceBars.innerHTML = ''; // Clear previous results
+        
+        // Get top categories (or use default if not available)
+        const topCategories = data.top_categories || [
+          { category: categoryName, probability: confidence / 100 }
+        ];
+        
+        // Create progress bars for each category
+        topCategories.forEach(cat => {
+          const prob = Math.round((cat.probability || 0) * 100);
+          const bar = document.createElement('div');
+          bar.className = 'progress mb-2';
+          bar.style.height = '25px';
+          bar.innerHTML = `
+            <div class="progress-bar" 
+                 role="progressbar" 
+                 style="width: ${prob}%; background-color: ${getCategoryColor(cat.category)};"
+                 aria-valuenow="${prob}" 
+                 aria-valuemin="0" 
+                 aria-valuemax="100">
+              <span class="progress-label">${cat.category}: ${prob}%</span>
+            </div>
+          `;
+          confidenceBars.appendChild(bar);
+        });
+        
+        // Show results card with animation
+        const resultsCard = document.getElementById('resultsCard');
+        resultsCard.style.display = 'block';
+        resultsCard.classList.add('animate__animated', 'animate__fadeIn');
+        
+        // Scroll to results
+        resultsCard.scrollIntoView({ behavior: 'smooth' });
+      }
+      
+      // Helper function to get consistent colors for categories
+      function getCategoryColor(category) {
+        const colors = {
+          'Food': '#4CAF50',
+          'Groceries': '#8BC34A',
+          'Dining': '#CDDC39',
+          'Transport': '#2196F3',
+          'Transportation': '#2196F3',
+          'Car': '#3F51B5',
+          'Rent': '#9C27B0',
+          'Housing': '#9C27B0',
+          'Utilities': '#673AB7',
+          'Bills': '#607D8B',
+          'Shopping': '#FF9800',
+          'Entertainment': '#FF5722',
+          'Health': '#E91E63',
+          'Income': '#4CAF50',
+          'Salary': '#4CAF50',
+          'Other': '#9E9E9E'
+        };
+        
+        // Try to find the best matching color
+        const normalizedCategory = category.toLowerCase();
+        for (const [key, value] of Object.entries(colors)) {
+          if (normalizedCategory.includes(key.toLowerCase())) {
+            return value;
+          }
+        }
+        
+        // Default color if no match found
+        return '#9E9E9E';
+      }
+      function showError(message) {
+        // Create a more user-friendly alert
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed top-0 end-0 m-3';
+        alertDiv.style.zIndex = '9999';
+        alertDiv.role = 'alert';
+        alertDiv.innerHTML = `
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+          alertDiv.remove();
+        }, 5000);
+      }
+
+      // Load and display prediction history
+      async function loadPredictionHistory() {
+        try {
+          const response = await fetch('/api/predictions');
+          if (!response.ok) throw new Error('Failed to load history');
+          
+          const result = await response.json();
+          const history = result.predictions || [];
+          
+          const tbody = document.querySelector('#historyTable tbody');
+          tbody.innerHTML = ''; // Clear existing rows
+          
+          if (history.length === 0) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="5" class="text-center">No prediction history yet</td>';
+            tbody.appendChild(row);
+            return;
+          }
+          
+          history.forEach(item => {
+            const row = document.createElement('tr');
+            const date = new Date(item.created_at);
+            const confidence = Math.round(item.probability * 100);
+            const category = item.predicted_label || 'Other';
+            
+            row.innerHTML = `
+              <td>${date.toLocaleString()}</td>
+              <td>${item.description}</td>
+              <td>$${parseFloat(item.amount).toFixed(2)}</td>
+              <td>
+                <span class="badge" style="background-color: ${CATEGORY_COLORS[category] || '#607D8B'}">
+                  ${category}
+                </span>
+              </td>
+              <td>
+                <div class="progress" style="height: 20px;">
+                  <div class="progress-bar" 
+                       role="progressbar" 
+                       style="width: ${confidence}%; background-color: ${getConfidenceColor(confidence)};" 
+                       aria-valuenow="${confidence}" 
+                       aria-valuemin="0" 
+                       aria-valuemax="100">
+                    ${confidence}%
+                  </div>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+          
+        } catch (error) {
+          console.error('Error loading history:', error);
+          showError('Failed to load prediction history');
+        }
+      }
+      
+      function getConfidenceColor(confidence) {
+        if (confidence > 80) return '#28a745'; // Green
+        if (confidence > 50) return '#ffc107'; // Yellow
+        return '#dc3545'; // Red
+      }
+      
+      // Initialize the page
+      document.addEventListener('DOMContentLoaded', function() {
+        // Load history when page loads
+        loadPredictionHistory();
+        
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Event listener for save transaction button
+        const saveBtn = document.getElementById('saveTransaction');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', function() {
+            const description = document.getElementById('resultDescription').textContent;
+            const amount = parseFloat(document.getElementById('resultAmount').textContent);
+            const category = document.getElementById('categoryName').textContent;
+            
+            // Here you would typically save to a database
+            showError('Saving transactions is not implemented yet.');
+          });
+        }
+        
+        // Event listener for new prediction button
+        const newPredBtn = document.getElementById('newPrediction');
+        if (newPredBtn) {
+          newPredBtn.addEventListener('click', function() {
+            // Clear the form
+            const descInput = document.getElementById('description');
+            const amountInput = document.getElementById('amount');
+            if (descInput) descInput.value = '';
+            if (amountInput) amountInput.value = '';
+            
+            // Reset form validation
+            const form = document.getElementById('predictionForm');
+            if (form) {
+              form.classList.remove('was-validated');
+            }
+            
+            // Hide results and show form
+            const resultsCard = document.getElementById('resultsCard');
+            if (resultsCard) {
+              resultsCard.style.display = 'none';
+              // Reset all result fields
+              document.getElementById('resultDescription').textContent = '-';
+              document.getElementById('resultAmount').textContent = '0.00';
+              document.getElementById('categoryName').textContent = '-';
+              document.getElementById('categoryConfidence').textContent = '0%';
+              document.getElementById('categoryIcon').className = 'fas fa-tag';
+              document.getElementById('confidenceBars').innerHTML = '';
+              
+              // Reset confidence badge
+              const confidenceBadge = document.getElementById('confidenceBadge');
+              if (confidenceBadge) {
+                confidenceBadge.className = 'badge bg-secondary';
+                confidenceBadge.textContent = 'No Prediction';
+              }
+            }
+            
+            // Focus on description field
+            if (descInput) descInput.focus();
+          });
+        }
+        
+        // Listen for new transactions and notify charts
+        window.addEventListener('transactionAdded', () => {
+          // This will trigger the charts page to refresh if it's open
+          console.log('Transaction added, charts will refresh');
+        });
+      });
+    });
+  </script>
+  
+  <!-- Add custom styles -->
+  <style>
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s forwards;
+    }
+    
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .category-display {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .category-icon {
+      width: 50px;
+      height: 50px;
+      background: #e9ecef;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #0d6efd;
+    }
+    
+    .progress {
+      height: 1.5rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      overflow: visible;
+    }
+    
+    .progress-bar {
+      transition: width 1s ease-in-out;
+    }
+    
+    .progress-label {
+      position: absolute;
+      left: 10px;
+      color: #fff;
+      font-weight: 500;
+      text-shadow: 0 0 2px rgba(0,0,0,0.5);
+    }
+    
+    .transaction-details {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+      border: none;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+    }
+    
+    .form-control:focus {
+      border-color: #86b7fe;
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+  </style>
+  
+  <!-- Add Animate.css for additional animations -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  
+      </div>
+    </main>
+  </div>
+  
+  <!-- Add JavaScript for data upload functionality -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const browseBtn = document.getElementById('browseBtn');
+      const uploadStatus = document.getElementById('uploadStatus');
+      const processBtn = document.getElementById('processBtn');
+      
+      // Browse button click event
+      browseBtn.addEventListener('click', () => {
+        fileInput.click();
+      });
+      
+      // File input change event
+      fileInput.addEventListener('change', handleFileSelect);
+      
+      // Drag and drop events
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('bg-light');
+      });
+      
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('bg-light');
+      });
+      
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('bg-light');
+        
+        if (e.dataTransfer.files.length) {
+          fileInput.files = e.dataTransfer.files;
+          handleFileSelect();
+        }
+      });
+      
+      // Handle file selection
+      function handleFileSelect() {
+        const file = fileInput.files[0];
+        if (file) {
+          if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
+            uploadStatus.innerHTML = `
+              <div class="alert alert-info">
+                <i class="fas fa-file-csv me-2"></i>
+                Selected file: <strong>${file.name}</strong> (${(file.size / 1024).toFixed(2)} KB)
+              </div>
+            `;
+            uploadStatus.style.display = 'block';
+            processBtn.style.display = 'inline-block';
+          } else {
+            uploadStatus.innerHTML = `
+              <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                Please select a valid CSV file.
+              </div>
+            `;
+            uploadStatus.style.display = 'block';
+            processBtn.style.display = 'none';
+          }
+        }
+      }
+      
+      // Process button click event
+      processBtn.addEventListener('click', () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        
+        uploadStatus.innerHTML = `
+          <div class="alert alert-warning">
+            <div class="d-flex align-items-center">
+              <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+              <span>Processing ${file.name}... This may take a moment.</span>
+            </div>
+          </div>
+        `;
+        uploadStatus.style.display = 'block';
+        processBtn.disabled = true;
+        
+        // Create FormData object and send to server
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        fetch('/api/upload_csv', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            uploadStatus.innerHTML = `
+              <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                ${data.message}! 
+                <a href="/dashboard" class="alert-link ms-2">View results in dashboard</a>
+              </div>
+            `;
+          } else {
+            uploadStatus.innerHTML = `
+              <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                Error: ${data.error}
+              </div>
+            `;
+          }
+          processBtn.style.display = 'none';
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          uploadStatus.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fas fa-exclamation-circle me-2"></i>
+              Failed to process file. Please try again.
+            </div>
+          `;
+          processBtn.disabled = false;
+        });
+      });
+
+      // Clear data button click event
+      document.getElementById('clearDataBtn').addEventListener('click', () => {
+        if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+          fetch('/api/clear_data', {
+            method: 'POST'
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              uploadStatus.innerHTML = `
+                <div class="alert alert-success">
+                  <i class="fas fa-check-circle me-2"></i>
+                  ${data.message}
+                </div>
+              `;
+              uploadStatus.style.display = 'block';
+              processBtn.style.display = 'none';
+              fileInput.value = '';
+            } else {
+              uploadStatus.innerHTML = `
+                <div class="alert alert-danger">
+                  <i class="fas fa-exclamation-circle me-2"></i>
+                  Error: ${data.error}
+                </div>
+              `;
+              uploadStatus.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            uploadStatus.innerHTML = `
+              <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                Failed to clear data. Please try again.
+              </div>
+            `;
+            uploadStatus.style.display = 'block';
+          });
+        }
+      });
+    });
+  </script>
+  <script>
+    // Theme switching functionality
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      updateThemeIcon(savedTheme);
+    }
+    
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcon(newTheme);
+    }
+    
+    function updateThemeIcon(theme) {
+      const themeIcon = document.querySelector('#themeToggle i');
+      if (theme === 'dark') {
+        themeIcon.classList.remove('fa-moon');
+        themeIcon.classList.add('fa-sun');
+      } else {
+        themeIcon.classList.remove('fa-sun');
+        themeIcon.classList.add('fa-moon');
+      }
+    }
+    
+    // Initialize theme on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      initTheme();
+      
+      // Add event listener to theme toggle button
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    });
+  </script>
+  
+  </body>
+</html>

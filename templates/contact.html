@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact - FinanceCategorizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+      .sidebar {
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 250px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px 0;
+        box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        z-index: 1000;
+        overflow-y: auto;
+      }
+      
+      .sidebar .nav-link {
+        color: white !important;
+        padding: 12px 20px;
+        margin: 5px 10px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+      
+      .sidebar .nav-link:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateX(5px);
+      }
+      
+      .sidebar .nav-link.active {
+        background: rgba(255,255,255,0.2);
+        font-weight: 600;
+      }
+      
+      .nav-link.home-link { background: linear-gradient(45deg, #FF6B6B, #FF8E8E); }
+      .nav-link.features-link { background: linear-gradient(45deg, #4ECDC4, #45B7AF); }
+      .nav-link.analysis-link { background: linear-gradient(45deg, #667eea, #764ba2); }
+      .nav-link.dashboard-link { background: linear-gradient(45deg, #f093fb, #f5576c); }
+      .nav-link.spark-link { background: linear-gradient(45deg, #fa709a, #fee140); }
+      .nav-link.vision-link { background: linear-gradient(45deg, #FF8008, #FFC837); }
+      .nav-link.about-link { background: linear-gradient(45deg, #11998e, #38ef7d); }
+      .nav-link.contact-link { background: linear-gradient(45deg, #834d9b, #d04ed6); }
+      .nav-link.login-link { background: linear-gradient(45deg, #3498db, #2980b9); }
+      
+      .main-content {
+        margin-left: 250px;
+        padding: 20px;
+        width: calc(100% - 250px);
+      }
+      
+      @media (max-width: 768px) {
+        .main-content {
+          margin-left: 0;
+          width: 100%;
+          padding: 10px;
+        }
+        .sidebar {
+          width: 100%;
+          height: auto;
+          position: relative;
+        }
+      }
+      body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      }
+
+      .navbar {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%) !important;
+        padding: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+
+      .navbar-brand {
+        color: white !important;
+        font-weight: 600;
+        font-size: 1.4rem;
+        transition: all 0.3s ease;
+      }
+
+      .navbar-brand:hover {
+        transform: scale(1.05);
+      }
+
+      .nav-link {
+        color: white !important;
+        transition: all 0.3s ease;
+        margin: 0 5px;
+        padding: 8px 16px !important;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .nav-link:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,0.1);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .nav-link:hover:before {
+        transform: translateX(0);
+      }
+
+      .nav-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+
+      /* Custom colors for each nav item */
+      .nav-link.home-link { background: linear-gradient(45deg, #FF6B6B, #FF8E8E); }
+      .nav-link.features-link { background: linear-gradient(45deg, #4ECDC4, #45B7AF); }
+      .nav-link.analysis-link { background: linear-gradient(45deg, #667eea, #764ba2); }
+      .nav-link.vision-link { background: linear-gradient(45deg, #FF8008, #FFC837); }
+      .nav-link.about-link { background: linear-gradient(45deg, #11998e, #38ef7d); }
+      .nav-link.contact-link { background: linear-gradient(45deg, #834d9b, #d04ed6); }
+      .nav-link.login-link { background: linear-gradient(45deg, #3498db, #2980b9); }
+
+      .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4rem 0;
+        margin-bottom: 3rem;
+        text-align: center;
+        border-radius: 0 0 50px 50px;
+      }
+
+      .contact-card {
+        border-radius: 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+
+      .contact-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+      }
+
+      .contact-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .form-control, .form-select {
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        border: 2px solid #eef2ff;
+        transition: all 0.3s ease;
+      }
+
+      .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+      }
+
+      .btn-primary {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .social-icon {
+        display: inline-block;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        line-height: 50px;
+        font-size: 1.25rem;
+        margin: 0 0.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .social-icon:hover {
+        transform: translateY(-5px) scale(1.1);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      }
+
+      .info-card {
+        text-align: center;
+        padding: 2rem;
+        border-radius: 15px;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+      }
+
+      .info-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+        opacity: 0;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Dark Theme Overrides */
+      [data-theme="dark"] body {
+        background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .contact-card {
+        background: rgba(45, 55, 72, 0.95);
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .hero-section {
+        background: linear-gradient(135deg, #2c3e50 0%, #1a202c 100%);
+      }
+      
+      [data-theme="dark"] .text-muted {
+        color: #a0aec0 !important;
+      }
+      
+      [data-theme="dark"] .form-control, [data-theme="dark"] .form-select {
+        background: #2d3748;
+        border: 2px solid #4a5568;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .form-control:focus, [data-theme="dark"] .form-select:focus {
+        border-color: #63b3ed;
+        box-shadow: 0 0 0 0.25rem rgba(99, 179, 237, 0.25);
+      }
+      
+      [data-theme="dark"] .info-card {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .card {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] p {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .container.text-center.text-muted {
+        color: #a0aec0 !important;
+      }
+      
+      [data-theme="dark"] a {
+        color: #63b3ed;
+      }
+      
+      [data-theme="dark"] a:hover {
+        color: #90cdf4;
+      }
+      
+      [data-theme="dark"] .lead {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .card-title {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .accordion-button {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .accordion-body {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .accordion-item {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .form-label {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .btn-primary {
+        background: linear-gradient(90deg, #63b3ed 0%, #764ba2 100%);
+      }
+      
+      [data-theme="dark"] h4, [data-theme="dark"] h5 {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .input-group-text {
+        background: #2d3748;
+        border: 2px solid #4a5568;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .hero-section h1 {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .hero-section p {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .hero-section .lead {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .sidebar {
+        background: linear-gradient(135deg, #2c3e50 0%, #1a202c 100%);
+      }
+      
+      [data-theme="dark"] .sidebar .nav-link {
+        background: rgba(255,255,255,0.1);
+      }
+      
+      [data-theme="dark"] .sidebar .nav-link:hover {
+        background: rgba(255,255,255,0.2);
+      }
+      
+      [data-theme="dark"] .sidebar .nav-link.active {
+        background: rgba(255,255,255,0.3);
+      }
+      
+      [data-theme="dark"] footer {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] footer a {
+        color: #63b3ed;
+      }
+      
+      [data-theme="dark"] footer a:hover {
+        color: #90cdf4;
+      }
+      
+      [data-theme="dark"] ul {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] li {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .list-unstyled li {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .contact-card h4 {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .contact-icon {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .info-card h5 {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .social-icon {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .contact-card .card-body h4 {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .stat-icon {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .contact-icon {
+        background: linear-gradient(135deg, #63b3ed 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      
+      [data-theme="dark"] .social-icon {
+        background: linear-gradient(135deg, #63b3ed 0%, #764ba2 100%);
+      }
+      
+      [data-theme="dark"] .tech-icon {
+        color: #63b3ed;
+      }
+      
+      [data-theme="dark"] body {
+        background: #1a202c;
+      }
+      
+      [data-theme="dark"] .form-control::placeholder {
+        color: #a0aec0;
+      }
+      
+      [data-theme="dark"] .form-select {
+        background: #2d3748 url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23f7fafc' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") no-repeat right 0.75rem center/16px 12px;
+      }
+      
+      [data-theme="dark"] textarea.form-control {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .btn-primary {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] a.text-decoration-none {
+        color: #63b3ed;
+      }
+      
+      [data-theme="dark"] a.text-decoration-none:hover {
+        color: #90cdf4;
+      }
+      
+      [data-theme="dark"] .card h3 {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .card h4 {
+        color: #f7fafc;
+      }
+      
+      [data-theme="dark"] .card h5 {
+        color: #f7fafc;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle" id="themeToggle">
+      <i class="fas fa-moon"></i>
+    </div>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+      <div class="text-center mb-4">
+        <h4 class="text-white"><i class="fas fa-chart-pie me-2"></i>FinanceCategorizer</h4>
+      </div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link home-link" href="/"><i class="fas fa-home me-2"></i> Home</a>
+        </li>
+        {% if session.user %}
+        <li class="nav-item">
+          <a class="nav-link features-link" href="/features"><i class="fas fa-star me-2"></i> Features</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link analysis-link" href="/analysis"><i class="fas fa-chart-line me-2"></i> Analysis</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link dashboard-link" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link spark-link" href="/spark"><i class="fas fa-bolt me-2"></i> Spark UI</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link vision-link" href="/vision"><i class="fas fa-eye me-2"></i> Vision</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link about-link" href="/about"><i class="fas fa-user me-2"></i> About Us</a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link contact-link active" href="/contact"><i class="fas fa-envelope me-2"></i> Contact</a>
+        </li>
+        {% if session.user %}
+        <li class="nav-item">
+          <a class="nav-link login-link" href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+        </li>
+        {% else %}
+        <li class="nav-item">
+          <a class="nav-link login-link" href="/login"><i class="fas fa-sign-in-alt me-2"></i> Login</a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+    
+    <div class="main-content">
+
+    <div class="hero-section">
+      <div class="container">
+        <h1><i class="fas fa-envelope me-2"></i>Contact Us</h1>
+        <p class="lead">We'd love to hear from you. Get in touch with our team.</p>
+      </div>
+    </div>
+
+    <main class="container mt-4">
+      {% if success %}
+      <div class="alert alert-success alert-dismissible fade show fade-in" role="alert">
+        <i class="fas fa-check-circle me-2"></i><strong>Success!</strong> Thanks for your message. We'll get back to you soon.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endif %}
+
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="info-card fade-in">
+            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <h5>Our Location</h5>
+            <p class="text-muted">275/T, Balaji Nagar<br>P.Velur(T.K), Namakkal(D.t)<br>638182, Tamil Nadu<br>India</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="info-card fade-in">
+            <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+            <h5>Phone Number</h5>
+            <p class="text-muted"><a href="tel:+919043603313" class="text-decoration-none">+91 90436 03313</a></p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="info-card fade-in">
+            <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+            <h5>Email Address</h5>
+            <p class="text-muted"><a href="mailto:gopi15062006@gmail.com" class="text-decoration-none">gopi15062006@gmail.com</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-5">
+        <div class="col-md-6">
+          <div class="contact-card fade-in">
+            <div class="card-body p-4">
+              <h4 class="card-title mb-4"><i class="fas fa-paper-plane me-2"></i>Send us a Message</h4>
+              <form method="post">
+                <div class="mb-3">
+                  <label class="form-label fw-bold">Name <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input class="form-control" name="name" required placeholder="Enter your name">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-at"></i></span>
+                    <input class="form-control" name="email" type="email" required placeholder="Enter your email">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-bold">Subject</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-tag"></i></span>
+                    <input class="form-control" name="subject" placeholder="What is this regarding?">
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label fw-bold">Message <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-comment"></i></span>
+                    <textarea class="form-control" name="message" rows="5" required placeholder="How can we help you?"></textarea>
+                  </div>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">
+                  <i class="fas fa-paper-plane me-2"></i>Send Message
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="contact-card fade-in">
+            <div class="card-body p-4">
+              <h4 class="card-title mb-4"><i class="fas fa-info-circle me-2"></i>Get in Touch</h4>
+              <p>Have questions about our services or need assistance with the FinanceCategorizer platform? Our team is here to help!</p>
+              <p>Whether you're a new user looking for guidance or an existing customer with feedback, we value your input and strive to provide exceptional support.</p>
+              
+              <div class="mt-4">
+                <h5 class="mb-3"><i class="fas fa-clock me-2"></i>Support Hours</h5>
+                <ul class="list-unstyled">
+                  <li class="mb-2"><i class="fas fa-calendar-day me-2 text-primary"></i>Monday - Friday: 9:00 AM - 6:00 PM</li>
+                  <li class="mb-2"><i class="fas fa-calendar-day me-2 text-primary"></i>Saturday: 10:00 AM - 4:00 PM</li>
+                  <li><i class="fas fa-calendar-times me-2 text-secondary"></i>Sunday: Closed</li>
+                </ul>
+              </div>
+              
+              <div class="mt-4">
+                <h5 class="mb-3"><i class="fas fa-share-alt me-2"></i>Connect With Us</h5>
+                <div class="text-center">
+                  <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                  <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                  <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                  <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                  <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card contact-card fade-in">
+            <div class="card-body p-4">
+              <h4 class="card-title mb-4 text-center"><i class="fas fa-question-circle me-2"></i>Frequently Asked Questions</h4>
+              <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                  <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                      How accurate is the transaction categorization?
+                    </button>
+                  </h2>
+                  <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                      Our machine learning model achieves over 98% accuracy in categorizing financial transactions. The system continuously learns from user corrections to improve its predictions over time.
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-item">
+                  <h2 class="accordion-header" id="headingTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                      Is my financial data secure?
+                    </button>
+                  </h2>
+                  <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                      Absolutely. We use industry-standard encryption to protect your data both in transit and at rest. We never share your financial information with third parties without your explicit consent.
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-item">
+                  <h2 class="accordion-header" id="headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                      How can I integrate with my bank?
+                    </button>
+                  </h2>
+                  <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                      We're currently working on direct bank integration. In the meantime, you can easily import CSV files from most banking institutions. Check our documentation for supported formats.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="container mt-5 mb-3 text-center text-muted">
+      <small>Created with <i class="fas fa-heart text-danger"></i> using Python and Machine Learning</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Animate elements on scroll
+      function animateOnScroll() {
+        const cards = document.querySelectorAll('.fade-in');
+        cards.forEach(card => {
+          const cardTop = card.getBoundingClientRect().top;
+          const windowHeight = window.innerHeight;
+          if (cardTop < windowHeight * 0.9) {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }
+        });
+      }
+
+      // Initialize animations
+      document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(animateOnScroll, 300);
+      });
+      window.addEventListener('scroll', animateOnScroll);
+
+      // Add hover effects to form elements
+      document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('focus', function() {
+          this.parentElement.parentElement.style.transform = 'scale(1.02)';
+        });
+        
+        input.addEventListener('blur', function() {
+          this.parentElement.parentElement.style.transform = 'scale(1)';
+        });
+      });
+    </script>
+    <script>
+      // Theme switching functionality
+      function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+      }
+      
+      function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+      }
+      
+      function updateThemeIcon(theme) {
+        const themeIcon = document.querySelector('#themeToggle i');
+        if (theme === 'dark') {
+          themeIcon.classList.remove('fa-moon');
+          themeIcon.classList.add('fa-sun');
+        } else {
+          themeIcon.classList.remove('fa-sun');
+          themeIcon.classList.add('fa-moon');
+        }
+      }
+      
+      // Initialize theme on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        initTheme();
+        
+        // Add event listener to theme toggle button
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      });
+    </script>
+  </div>
+  </body>
+</html>

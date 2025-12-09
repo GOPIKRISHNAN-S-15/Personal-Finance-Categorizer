@@ -1,0 +1,17 @@
+{
+  "total_transactions": 13000,
+  "categories": [
+    "Bills",
+    "Clothing",
+    "Electronics",
+    "Entertainment",
+    "Food",
+    "Grocery",
+    "Healthcare",
+    "Online Shopping",
+    "Transport",
+    "Travel"
+  ],
+  "category_count": 10,
+  "model_accuracy": "N/A"
+}

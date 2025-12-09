@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Analytics Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <style>
+        .sidebar {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 0;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar .nav-link {
+            color: white !important;
+            padding: 12px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            width: calc(100% - 250px);
+        }
+
+        .dashboard-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2575fc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #totalSpent {
+            font-size: 1.3rem;
+        }
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 10px;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="text-center mb-4">
+            <h4 class="text-white"><i class="fas fa-chart-pie me-2"></i>FinanceCategorizer</h4>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link home-link" href="/"><i class="fas fa-home me-2"></i> Home</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link features-link" href="/features"><i class="fas fa-star me-2"></i> Features</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link analysis-link" href="/analysis"><i class="fas fa-chart-line me-2"></i> Analysis</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link dashboard-link active" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i>
+                    Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link spark-link" href="/spark"><i class="fas fa-bolt me-2"></i> Spark UI</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link vision-link" href="/vision"><i class="fas fa-eye me-2"></i> Vision</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link about-link" href="/about"><i class="fas fa-user me-2"></i> About Us</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link contact-link" href="/contact"><i class="fas fa-envelope me-2"></i> Contact</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link login-link" href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1><i class="fas fa-tachometer-alt me-2"></i>Finance Analytics Dashboard</h1>
+                        <p class="lead">Comprehensive insights into your financial patterns and spending behavior</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-light" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt me-1"></i>Refresh Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Stats Cards -->
+            <div class="row g-3 g-md-4 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card h-100">
+                        <div class="stat-number" id="totalTransactions">0</div>
+                        <div class="stat-label">Total Transactions</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card h-100">
+                        <div class="stat-number" id="totalSpent">₹0</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card h-100">
+                        <div class="stat-number" id="categoriesCount">0</div>
+                        <div class="stat-label">Categories</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card h-100">
+                        <div class="stat-number" id="paymentMethods">0</div>
+                        <div class="stat-label">Payment Methods</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5 class="chart-title"><i class="fas fa-chart-line me-2"></i>Monthly Spending Trend</h5>
+                            <div class="chart-container">
+                                <canvas id="monthlySpendingChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5 class="chart-title"><i class="fas fa-chart-bar me-2"></i>Spending by Category</h5>
+                            <div class="chart-container">
+                                <canvas id="categorySpendingChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5 class="chart-title"><i class="fas fa-credit-card me-2"></i>Payment Method Distribution
+                            </h5>
+                            <div class="chart-container">
+                                <canvas id="paymentMethodChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5 class="chart-title"><i class="fas fa-store me-2"></i>Merchant Type Distribution</h5>
+                            <div class="chart-container">
+                                <canvas id="merchantTypeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 3 -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5 class="chart-title"><i class="fas fa-calendar-day me-2"></i>Daily Spending Pattern</h5>
+                            <div class="chart-container">
+                                <canvas id="dailySpendingChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5 class="chart-title"><i class="fas fa-layer-group me-2"></i>Category-wise Monthly
+                                Spending</h5>
+                            <div class="chart-container">
+                                <canvas id="categoryMonthlyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="text-center text-muted">
+                    <small>Created with <i class="fas fa-heart text-danger"></i> using Python and Machine
+                        Learning</small>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chart instances
+        let monthlySpendingChart, categorySpendingChart, paymentMethodChart, merchantTypeChart, dailySpendingChart, categoryMonthlyChart;
+
+        // Format currency
+        function formatCurrency(amount) {
+            // Format as Indian currency with proper commas (e.g., 1,25,65,950.19)
+            const formatted = parseFloat(amount).toFixed(2);
+            const parts = formatted.split('.');
+            let integerPart = parts[0];
+            const decimalPart = parts[1];
+
+            // Add commas in Indian format
+            if (integerPart.length > 3) {
+                const lastThree = integerPart.slice(-3);
+                const otherNumbers = integerPart.slice(0, -3);
+                integerPart = otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + lastThree;
+            }
+
+            return '₹' + integerPart + '.' + decimalPart;
+        }
+
+        // Format number
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            }
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                // Load statistics first
+                await loadStatistics();
+
+                // Then load all charts data
+                await Promise.all([
+                    loadMonthlySpending(),
+                    loadSpendingByCategory(),
+                    loadPaymentMethodDistribution(),
+                    loadMerchantTypeDistribution(),
+                    loadDailySpendingPattern(),
+                    loadCategoryWiseMonthlySpending()
+                ]);
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/dashboard_stats');
+                const result = await response.json();
+
+                if (result.success) {
+                    // Update stats
+                    document.getElementById('totalTransactions').textContent = result.total_transactions.toLocaleString();
+                    document.getElementById('totalSpent').textContent = formatCurrency(result.total_spent);
+                    document.getElementById('categoriesCount').textContent = result.categories_count;
+                    document.getElementById('paymentMethods').textContent = result.payment_methods_count;
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load monthly spending data
+        async function loadMonthlySpending() {
+            // Try monthly_spending first; if empty, aggregate daily_spending_pattern by month
+            const response = await fetch('/api/monthly_spending');
+            const result = await response.json();
+
+            let months = [];
+            let amounts = [];
+
+            if (result.success && Array.isArray(result.data) && result.data.length > 0) {
+                months = result.data.map(item => item.month);
+                amounts = result.data.map(item => item.total_amount);
+            } else {
+                // Fallback: aggregate daily spending into months
+                try {
+                    const dailyResp = await fetch('/api/daily_spending_pattern');
+                    const dailyRes = await dailyResp.json();
+                    if (dailyRes.success && Array.isArray(dailyRes.data) && dailyRes.data.length > 0) {
+                        const monthMap = {};
+                        dailyRes.data.forEach(item => {
+                            const dateStr = item.date;
+                            let d = new Date(dateStr);
+                            if (isNaN(d.getTime())) {
+                                // try replacing - with / for some formats
+                                d = new Date(dateStr.replace(/-/g, '/'));
+                            }
+                            if (!isNaN(d.getTime())) {
+                                const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                                monthMap[ym] = (monthMap[ym] || 0) + (item.total_amount || 0);
+                            }
+                        });
+                        months = Object.keys(monthMap).sort();
+                        amounts = months.map(m => monthMap[m]);
+                    }
+                } catch (e) {
+                    console.error('Fallback monthly aggregation failed:', e);
+                }
+            }
+
+            if (monthlySpendingChart) monthlySpendingChart.destroy();
+            const ctx = document.getElementById('monthlySpendingChart').getContext('2d');
+            monthlySpendingChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Total Amount',
+                        data: amounts,
+                        borderColor: '#2575fc',
+                        backgroundColor: 'rgba(37, 117, 252, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#2575fc',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: { label: function (context) { return formatCurrency(context.parsed.y); } }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0, 0, 0, 0.05)' }, ticks: { callback: function (v) { return formatCurrency(v); } } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Load spending by category data
+        async function loadSpendingByCategory() {
+            const response = await fetch('/api/spending_by_category');
+            const result = await response.json();
+
+            if (result.success) {
+                const data = result.data;
+                const categories = data.map(item => item.category);
+                const amounts = data.map(item => item.total_amount);
+
+                if (categorySpendingChart) {
+                    categorySpendingChart.destroy();
+                }
+
+                const ctx = document.getElementById('categorySpendingChart').getContext('2d');
+                categorySpendingChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: categories,
+                        datasets: [{
+                            label: 'Amount',
+                            data: amounts,
+                            backgroundColor: [
+                                '#2575fc', '#6a11cb', '#20bf6b', '#f7b731', '#eb3b5a',
+                                '#3867d6', '#8854d0', '#4b6584', '#a55eea', '#2d98da'
+                            ],
+                            borderWidth: 0,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return formatCurrency(context.parsed.x);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                },
+                                ticks: {
+                                    callback: function (value) {
+                                        return formatCurrency(value);
+                                    }
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Update stats
+                document.getElementById('categoriesCount').textContent = categories.length;
+            }
+        }
+
+        // Load payment method distribution
+        async function loadPaymentMethodDistribution() {
+            const response = await fetch('/api/payment_method_distribution');
+            const result = await response.json();
+
+            if (result.success) {
+                const data = result.data;
+                const methods = data.map(item => item.payment_method);
+                const counts = data.map(item => item.count);
+
+                if (paymentMethodChart) {
+                    paymentMethodChart.destroy();
+                }
+
+                const ctx = document.getElementById('paymentMethodChart').getContext('2d');
+                paymentMethodChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: methods,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: [
+                                '#2575fc', '#6a11cb', '#20bf6b', '#f7b731', '#eb3b5a',
+                                '#3867d6', '#8854d0', '#4b6584', '#a55eea', '#2d98da'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        const total = counts.reduce((a, b) => a + b, 0);
+                                        const percentage = ((context.parsed * 100) / total).toFixed(1);
+                                        return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Update stats
+                document.getElementById('paymentMethods').textContent = methods.length;
+            }
+        }
+
+        // Load merchant type distribution
+        async function loadMerchantTypeDistribution() {
+            const response = await fetch('/api/merchant_type_distribution');
+            const result = await response.json();
+
+            if (result.success) {
+                const data = result.data;
+                const types = data.map(item => item.merchant_type);
+                const counts = data.map(item => item.count);
+
+                if (merchantTypeChart) {
+                    merchantTypeChart.destroy();
+                }
+
+                const ctx = document.getElementById('merchantTypeChart').getContext('2d');
+                merchantTypeChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: types,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: [
+                                '#2575fc', '#6a11cb', '#20bf6b', '#f7b731', '#eb3b5a',
+                                '#3867d6', '#8854d0', '#4b6584', '#a55eea', '#2d98da'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        const total = counts.reduce((a, b) => a + b, 0);
+                                        const percentage = ((context.parsed * 100) / total).toFixed(1);
+                                        return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            }
+        }
+
+        // Load daily spending pattern
+        async function loadDailySpendingPattern() {
+            const response = await fetch('/api/daily_spending_pattern');
+            const result = await response.json();
+
+            if (result.success) {
+                const data = result.data;
+                const dates = data.map(item => item.date);
+                const amounts = data.map(item => item.total_amount);
+
+                if (dailySpendingChart) {
+                    dailySpendingChart.destroy();
+                }
+
+                const ctx = document.getElementById('dailySpendingChart').getContext('2d');
+                dailySpendingChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [{
+                            label: 'Daily Spending',
+                            data: amounts,
+                            borderColor: '#20bf6b',
+                            backgroundColor: 'rgba(32, 191, 107, 0.1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#20bf6b',
+                            pointRadius: 2,
+                            pointHoverRadius: 4,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return formatCurrency(context.parsed.y);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                },
+                                ticks: {
+                                    callback: function (value) {
+                                        return formatCurrency(value);
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxRotation: 45,
+                                    minRotation: 45
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Load category-wise monthly spending
+        async function loadCategoryWiseMonthlySpending() {
+            const response = await fetch('/api/category_wise_monthly_spending');
+            const result = await response.json();
+
+            if (result.success && Array.isArray(result.data) && result.data.length > 0) {
+                const data = result.data;
+
+                // Group data by category
+                const categories = {};
+                data.forEach(item => {
+                    if (!categories[item.category]) {
+                        categories[item.category] = [];
+                    }
+                    categories[item.category].push({
+                        month: item.month,
+                        amount: item.total_amount
+                    });
+                });
+
+                // Get all unique months
+                const allMonths = [...new Set(data.map(item => item.month))].sort();
+
+                // Prepare datasets
+                const datasets = Object.keys(categories).map((category, index) => {
+                    const colorPalette = [
+                        '#2575fc', '#6a11cb', '#20bf6b', '#f7b731', '#eb3b5a',
+                        '#3867d6', '#8854d0', '#4b6584', '#a55eea', '#2d98da'
+                    ];
+                    const color = colorPalette[index % colorPalette.length];
+
+                    categoryMonthlyChart = new Chart(ctxEmpty, { type: 'line', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false } });
+                }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function () {
+                    loadDashboardData();
+                });
+
+                // Add a function to manually refresh the dashboard
+                function refreshDashboard() {
+                    loadDashboardData();
+                }
+
+                // Add keyboard shortcut to refresh (F5 or Ctrl+R)
+                document.addEventListener('keydown', function (event) {
+                    // F5 key or Ctrl+R
+                    if (event.keyCode === 116 || (event.ctrlKey && event.keyCode === 82)) {
+                        event.preventDefault();
+                        refreshDashboard();
+                    }
+                });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,7 @@
+flask
+pyspark
+pandas
+scikit-learn
+joblib
+scipy
+Werkzeug

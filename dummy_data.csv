@@ -1,0 +1,4 @@
+Date,Description,Amount,Category,PaymentMethod,MerchantType,Month
+2025-01-01,Test Transaction,100.0,Food,Credit Card,Restaurant,2025-01
+2025-01-02,Another Test,200.0,Grocery,Debit Card,Supermarket,2025-01
+2025-01-03,Spark Check,300.0,Electronics,UPI,Online,2025-01
